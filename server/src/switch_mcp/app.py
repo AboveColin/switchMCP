@@ -12,20 +12,17 @@ session expose the ~30 tools it actually needs.
 
 from __future__ import annotations
 
+import functools
 import os
+from collections.abc import Awaitable, Callable
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ResourceError, ToolError
 
 from .clients.base import SwitchClient
 from .clients.factory import make_client
 
-# Bind host/port matter only for the network transports (sse/streamable-http);
-# they're ignored for stdio. Default to localhost:8730.
-mcp = FastMCP(
-    "switch",
-    host=os.environ.get("SWITCH_MCP_HOST", "127.0.0.1"),
-    port=int(os.environ.get("SWITCH_MCP_PORT", "8730")),
-)
+mcp = MCPServer("switch")
 
 _client: SwitchClient | None = None
 
@@ -63,6 +60,29 @@ def enabled_groups() -> tuple[str, ...]:
     return picked or DEFAULT_GROUPS
 
 
+def _told_to_the_model(fn: Callable[..., Awaitable], error: type[Exception]) -> Callable[..., Awaitable]:
+    """Pass the text of every failure on to the model.
+
+    mcp 2 only does that for its own error classes, and hides the text of all
+    others. Here the text says what to do next, and a destructive tool hands
+    out its confirmation token in it.
+    """
+
+    @functools.wraps(fn)
+    async def told(*args, **kwargs):
+        try:
+            return await fn(*args, **kwargs)
+        except Exception as err:
+            raise error(str(err)) from err
+
+    return told
+
+
+def resource(uri: str, mime_type: str):
+    """Register a resource. Used exactly like `@mcp.resource()`."""
+    return lambda fn: mcp.resource(uri, mime_type=mime_type)(_told_to_the_model(fn, ResourceError))
+
+
 def tool(group: str):
     """Register an MCP tool, but only if its group is enabled.
 
@@ -73,7 +93,7 @@ def tool(group: str):
 
     def decorate(fn):
         if group in enabled_groups():
-            return mcp.tool()(fn)
+            return mcp.tool()(_told_to_the_model(fn, ToolError))
         return fn
 
     return decorate

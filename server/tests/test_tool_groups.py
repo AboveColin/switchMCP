@@ -5,7 +5,7 @@ of them irrelevant to it. These check the gate actually gates, and that
 misconfiguration degrades safely rather than leaving a server with no tools.
 
 Each case runs in a subprocess: registration happens at import time against a
-module-level FastMCP instance, so reloading in-process would accumulate state
+module-level MCPServer instance, so reloading in-process would accumulate state
 across cases and prove nothing.
 """
 

@@ -26,7 +26,14 @@ def main() -> None:
     # Exits rather than exposing an unauthenticated control surface off-box.
     check_bind_safety()
     transport = os.environ.get("SWITCH_MCP_TRANSPORT", "stdio")
-    mcp.run(transport=transport)
+    if transport == "stdio":
+        mcp.run()
+        return
+    mcp.run(
+        transport,
+        host=os.environ.get("SWITCH_MCP_HOST", "127.0.0.1"),
+        port=int(os.environ.get("SWITCH_MCP_PORT", "8730")),
+    )
 
 
 if __name__ == "__main__":

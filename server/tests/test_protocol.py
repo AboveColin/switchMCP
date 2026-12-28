@@ -55,7 +55,7 @@ class FakeAgent:
         # timeout instead of hanging.
         try:
             await asyncio.wait_for(self.server.wait_closed(), timeout=2)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             pass
 
     async def _read_frame(self, reader):
@@ -232,7 +232,7 @@ async def test_malformed_reply_does_not_hang():
     srv.close()
     try:
         await asyncio.wait_for(srv.wait_closed(), timeout=2)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         pass
 
 

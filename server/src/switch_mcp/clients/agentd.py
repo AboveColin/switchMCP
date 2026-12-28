@@ -98,7 +98,7 @@ class AgentClient(SwitchClient):
         self.auth_method: str | None = None
 
     @classmethod
-    def from_env(cls) -> "AgentClient":
+    def from_env(cls) -> AgentClient:
         host = os.environ.get("SWITCH_HOST")
         if not host:
             raise RuntimeError("SWITCH_HOST env var not set (console IP)")
@@ -284,7 +284,7 @@ class AgentClient(SwitchClient):
             writer.close()
             try:
                 await writer.wait_closed()
-            except (ConnectionError, OSError, asyncio.TimeoutError):
+            except (TimeoutError, ConnectionError, OSError):
                 pass
 
     async def aclose(self) -> None:
