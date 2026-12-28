@@ -7,10 +7,10 @@ import base64
 import json
 from pathlib import Path
 
-from mcp.server.fastmcp import Image
+from mcp.server.mcpserver import Image
 
 from ..app import addr as _addr
-from ..app import client, mcp, tool
+from ..app import client, mcp, resource, tool
 from ..clients.base import ClientError
 from ..guards import require_confirmation, resolve_local_path
 from ..screen import downscale, looks_same, phash
@@ -19,7 +19,7 @@ from ..screen import downscale, looks_same, phash
 # --- MCP resources (read-only, addressable state) ----------------------------
 
 
-@mcp.resource("switch://sysinfo", mime_type="application/json")
+@resource("switch://sysinfo", mime_type="application/json")
 async def resource_sysinfo() -> str:
     """Live system info as an addressable resource."""
     reply, _ = await client().call("sysinfo")
@@ -27,13 +27,13 @@ async def resource_sysinfo() -> str:
     return json.dumps(reply, indent=2)
 
 
-@mcp.resource("switch://screen", mime_type="image/jpeg")
+@resource("switch://screen", mime_type="image/jpeg")
 async def resource_screen() -> bytes:
     """The current screen as an addressable JPEG resource."""
     return await client().screenshot()
 
 
-@mcp.resource("switch://titles", mime_type="application/json")
+@resource("switch://titles", mime_type="application/json")
 async def resource_titles() -> str:
     """Installed titles as an addressable resource."""
     reply, _ = await client().call("titles")

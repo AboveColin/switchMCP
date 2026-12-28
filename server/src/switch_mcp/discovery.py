@@ -30,7 +30,7 @@ async def _probe(host: str, port: int, token: str, timeout: float) -> dict | Non
         reader, writer = await asyncio.wait_for(
             asyncio.open_connection(host, port), timeout=timeout
         )
-    except (OSError, asyncio.TimeoutError):
+    except (TimeoutError, OSError):
         return None
     try:
         msg = json.dumps({"id": 0, "cmd": "hello", "token": token, "version": 1}).encode()
@@ -40,7 +40,7 @@ async def _probe(host: str, port: int, token: str, timeout: float) -> dict | Non
         reply = json.loads(await reader.readexactly(jlen))
         if reply.get("ok"):
             return {"host": host, "fw": reply.get("fw"), "agent_version": reply.get("agent_version")}
-    except (OSError, asyncio.IncompleteReadError, asyncio.TimeoutError, ValueError):
+    except (TimeoutError, OSError, asyncio.IncompleteReadError, ValueError):
         return None
     finally:
         writer.close()

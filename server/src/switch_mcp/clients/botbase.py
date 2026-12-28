@@ -35,7 +35,7 @@ class BotbaseFtpClient(SwitchClient):
         self._lock = asyncio.Lock()
 
     @classmethod
-    def from_env(cls) -> "BotbaseFtpClient":
+    def from_env(cls) -> BotbaseFtpClient:
         host = os.environ.get("SWITCH_HOST")
         if not host:
             raise RuntimeError("SWITCH_HOST env var not set (console IP)")

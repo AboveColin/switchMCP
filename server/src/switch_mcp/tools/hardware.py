@@ -7,7 +7,7 @@ import base64
 import json
 from pathlib import Path
 
-from mcp.server.fastmcp import Image
+from mcp.server.mcpserver import Image
 
 from ..app import addr as _addr
 from ..app import client, mcp, tool

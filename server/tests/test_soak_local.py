@@ -33,6 +33,7 @@ async def test_no_client_leak_under_load():
         await c.call("sysinfo")
         await c.screenshot()
         await c.read_file("/f.bin")
+    a.applied.clear()  # the fake console keeps every command, which is not a leak of the client
     gc.collect()
     after = tracemalloc.take_snapshot()
     tracemalloc.stop()

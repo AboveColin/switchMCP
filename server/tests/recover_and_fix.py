@@ -26,7 +26,7 @@ async def port_open() -> bool:
         r, w = await asyncio.wait_for(asyncio.open_connection(HOST, 6060), timeout=2)
         w.close()
         return True
-    except (OSError, asyncio.TimeoutError):
+    except (TimeoutError, OSError):
         return False
 
 
